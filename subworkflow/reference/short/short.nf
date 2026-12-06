@@ -16,17 +16,38 @@
  
 
 include { salmon_index } from '../../../modules/salmon/salmon_index/salmon_index.nf'
+include { salmon_index_decoy } from '../../../modules/salmon/salmon_index/salmon_index_decoy.nf'
+include { make_masked_decoy } from '../../../modules/bedtools/make_masked_decoy/make_masked_decoy.nf'
 
 workflow SHORT
 {
     take:
         complete // [complete.gtf, complete.fa, genome]
+        regions  // RepeatMasker BED, or assets/NULL when none was downloaded
     main:
         if (params.index.split(',').contains('short'))
         {
-            complete
-            | map{dat -> dat[1]}
-            | combine(["short"])
-            | salmon_index
+            if (params.decoy_short == 'none')
+            {
+                complete
+                | map{dat -> dat[1]}
+                | combine(["short"])
+                | salmon_index
+            }
+            else
+            {
+                // --decoy_short masked|genome: see make_masked_decoy
+                complete
+                | map{dat -> dat[2]}
+                | combine(regions) // [genome.fa, repeats.bed]
+                | make_masked_decoy
+                | set{decoy}
+
+                complete
+                | map{dat -> dat[1]}
+                | combine(decoy) // [complete.fa, decoy.fa, decoys.txt]
+                | combine(["short"])
+                | salmon_index_decoy
+            }
         }
 }

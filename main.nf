@@ -60,6 +60,8 @@ options:
         --flank_single_cell     Extend repeat loci by N nt in the single-cell index [default=100]
         --flank_scope_single_cell  Loci flanked in the single-cell index [nonexonic(default),all]
         --intron_mask           Remove repeats from single-cell intron targets [stranded(default),unstranded,none]
+        --decoy_short           Genome decoy for the short-read index [masked(default),genome,none]
+                                masked = genome with RepeatMasker element bodies N-masked
 
     --quant
         --samples               Input samples directory [REQUIRED]
@@ -128,6 +130,8 @@ if (params.reference)
     //                element ends; host-mRNA reads lost to repeats stay ~0.03%.
     //   single_cell  +-100 nt on non-exonic loci only; flanking exonic loci
     //                (3' UTR Alus) moved ~1.5% of host-gene UMIs to repeats.
+    //                'Exonic' means overlapping a SAME-STRAND exon (Dec 2026):
+    //                loci antisense to every exon they touch are flanked.
     //   long         no flank; full-length reads already reach their locus and
     //                a flank adds spurious partial-alignment calls.
     params.flank_short = 100
@@ -136,10 +140,20 @@ if (params.reference)
     params.flank_scope_long = 'all'
     params.flank_single_cell = 100
     params.flank_scope_single_cell = 'nonexonic'
+    // Short-read decoy (chr22 simulation benchmark, Dec 2026): a genome decoy with
+    //   RepeatMasker element bodies N-masked keeps intergenic and genomic-DNA reads
+    //   off short flanked repeat targets without capturing true repeat reads; an
+    //   unmasked genome decoy discarded 37% of free-standing repeat fragments.
+    params.decoy_short = 'masked'
     if (!['stranded','unstranded','none'].contains(params.intron_mask))
     {
         log.error("--intron_mask: ${params.intron_mask}");
         throw new IllegalArgumentException('Intron mask must be one of: stranded, unstranded, none')
+    }
+    if (!['masked','genome','none'].contains(params.decoy_short))
+    {
+        log.error("--decoy_short: ${params.decoy_short}");
+        throw new IllegalArgumentException('Short-read decoy must be one of: masked, genome, none')
     }
     if (params.containsKey('flank_length')) {
         log.error("--flank_length: ${params.flank_length}");

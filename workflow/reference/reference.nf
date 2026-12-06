@@ -79,7 +79,22 @@ workflow REFERENCE
         annotation
         | combine(transcriptome)
         | combine(reference)
-        | link_transcriptome & SHORT & LONG & SINGLE_CELL
+        | set{complete_tx}
+
+        complete_tx
+        | link_transcriptome & LONG & SINGLE_CELL
+
+        // The short-read decoy masks repeat element bodies in every reference
+        // mode, so the GENCODE-only, repeat-only and joint indexes differ only in
+        // their repeat targets. GENCODE-only needs the RepeatMasker track for that.
+        if (params.decoy_short == 'masked' && index_requested('short')) {
+            download_repeat_regions()
+            | set{decoy_regions}
+        } else {
+            noent
+            | set{decoy_regions}
+        }
+        SHORT(complete_tx, decoy_regions)
 
         annotation
         | combine(noent)
@@ -110,7 +125,9 @@ workflow REFERENCE
         | set{complete_short}
 
         complete_short
-        | link_transcriptome & SHORT
+        | link_transcriptome
+
+        SHORT(complete_short, repeatmasker) // decoy masks element bodies (--decoy_short)
 
         if (index_requested('long')) {
             reference
@@ -169,7 +186,9 @@ workflow REFERENCE
         | set{complete_short}
 
         complete_short
-        | link_transcriptome & SHORT
+        | link_transcriptome
+
+        SHORT(complete_short, repeatmasker) // decoy masks element bodies (--decoy_short)
 
         // Long read: its own repeat FASTA (--flank_long, default 0).
         if (index_requested('long')) {

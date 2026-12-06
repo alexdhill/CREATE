@@ -28,8 +28,12 @@
  *
  * --flank_scope_single_cell:
  *   nonexonic (default)  flank only loci that do not overlap a GENCODE exon
- *                        (either strand). In 3' single-cell data an exonic
- *                        (e.g. 3' UTR Alu) flank takes host-gene UMIs.
+ *                        on the same strand. In 3' single-cell data an exonic
+ *                        (e.g. 3' UTR Alu) flank takes host-gene UMIs; with a
+ *                        stranded library a locus antisense to every exon it
+ *                        touches cannot, so it is flanked (chr22 simulation,
+ *                        Dec 2026: free-standing CCC 0.879 -> 0.905, no gene
+ *                        or unspliced-count change).
  *   all                  flank every locus
  *
  * Downstream, the intron mask is computed from these (flanked) repeat ranges,
@@ -90,16 +94,18 @@ process make_repeat_transcripts_single_cell
 
                 if [[ "!{params.flank_scope_single_cell}" == "nonexonic" && "$(basename !{annotation})" != "NULL" ]]; then
                     zcat -f !{annotation} \
-                    | awk -F'\\t' -v OFS='\\t' '$3=="exon" {print $1, $4-1, $5}' \
+                    | awk -F'\\t' -v OFS='\\t' '$3=="exon" {print $1, $4-1, $5, ".", 0, $7}' \
                     > exons.bed
+                    # exonic = overlaps a SAME-STRAND exon (-s); strand comes from
+                    # column 7 of both the repeat GTF and the GENCODE exons
                     # gene/transcript/exon records of a locus share coordinates,
                     # so all three land on the same side of this split
-                    bedtools intersect -u -a repeats.gtf -b exons.bed > exonic.gtf
-                    bedtools intersect -v -a repeats.gtf -b exons.bed \
+                    bedtools intersect -s -u -a repeats.gtf -b exons.bed > exonic.gtf
+                    bedtools intersect -s -v -a repeats.gtf -b exons.bed \
                     | bedtools slop -i stdin -g chrom_sizes.tsv -b ${flank} \
                     | cat - exonic.gtf \
                     > flanked.gtf
-                    echo "Flanked $(( ($(wc -l < repeats.gtf) - $(wc -l < exonic.gtf)) / 3 )) non-exonic loci; $(( $(wc -l < exonic.gtf) / 3 )) exonic loci unflanked"
+                    echo "Flanked $(( ($(wc -l < repeats.gtf) - $(wc -l < exonic.gtf)) / 3 )) non-exonic loci; $(( $(wc -l < exonic.gtf) / 3 )) same-strand exonic loci unflanked"
                 else
                     bedtools slop -i repeats.gtf -g chrom_sizes.tsv -b ${flank} > flanked.gtf
                 fi
