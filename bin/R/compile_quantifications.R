@@ -235,10 +235,36 @@ compile_quants <- function(quants, reference, metadata, transcripts, seqs) {
     bfc <- BiocFileCache::BiocFileCache(cache)
     tximeta::setTximetaBFC(cache)
 
+    # Quant jobs must only READ the reference cache: tximeta registers
+    # txpRngs-<gtf> on first use with no lock, so jobs that start together on a
+    # new reference leave duplicate entries and every later job fails in
+    # bfcrpath(). prepare_tximeta_cache.R (run by link_transcriptome) builds
+    # these entries ahead of time and repairs a cache that has duplicates.
+    cache_info <- BiocFileCache::bfcinfo(bfc) %>%
+        as.data.frame()
+    if (anyDuplicated(cache_info$rname)) {
+        stop(
+            "The tximeta cache ", cache, " has duplicate entries (",
+            paste(unique(cache_info$rname[duplicated(cache_info$rname)]), collapse = ", "),
+            "), most likely left by compile jobs that ran at the same time on a new reference.\n",
+            "With no CREATE job running, repair it with:\n",
+            "  Rscript bin/R/prepare_tximeta_cache.R --cache ", cache
+        )
+    }
+    if (!any(startsWith(cache_info$rname, "txpRngs-"))) {
+        warning(
+            "No prebuilt transcript ranges in ", cache, "; tximeta will build them now. ",
+            "Run bin/R/prepare_tximeta_cache.R --cache ", cache,
+            " before running jobs in parallel on this reference."
+        )
+    }
+
     message("Loading TxDb...")
-    txdb <- BiocFileCache::bfcinfo(bfc) %>%
-        as.data.frame() %>%
-        dplyr::filter(endsWith(rname, "_annotation.gtf.gz")) %>%
+    txdb <- cache_info %>%
+        dplyr::filter(
+            endsWith(rname, "_annotation.gtf.gz"),
+            !grepl("^(txp|exon|cds|gene)Rngs-", rname)
+        ) %>%
         dplyr::slice_head(n = 1) %>%
         dplyr::select(rpath) %>%
         dplyr::pull() %>%
