@@ -50,7 +50,7 @@ process minimap2_align
                 set -x
             fi
 
-            params="--eqx -N 10000"
+            params="--eqx -N 100"
             if [[ "!{parameters}" != "NULL" ]]; then
                 params="$(jq '.minimap2 | to_entries | .[] | "\\(.key)=\\(.value)"' !{parameters} | xargs | sed 's/=true//g')"
             fi
