@@ -76,6 +76,18 @@ profiles
                 queue = "medium"
                 time = '6h'
             }
+            // Short-read decoy (--decoy_short): building the decoy genome takes
+            // minutes; the decoy-aware index is genome scale, like star_index_genome
+            withName: "make_masked_decoy"
+            {
+                queue = "short"
+                time = '1h'
+            }
+            withName: "salmon_index_decoy"
+            {
+                queue = "long"
+                time = '24h'
+            }
 
             withName: "minimap2_index"
             {
