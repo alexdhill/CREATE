@@ -72,5 +72,10 @@ process link_transcriptome
             fi
             Rscript ${verbose} !{projectDir}/bin/R/link_transcriptome.R \
                 -a !{annotation} -t !{transcripts} -i !{params.genome}v${version}_complete_digest
+
+            # Build the derived ranges tximeta and compile_quantifications.R
+            # would otherwise create at quant time, so concurrent compile jobs
+            # only read this cache (see bin/R/prepare_tximeta_cache.R)
+            Rscript ${verbose} !{projectDir}/bin/R/prepare_tximeta_cache.R --cache .bfccache
         '''
 }

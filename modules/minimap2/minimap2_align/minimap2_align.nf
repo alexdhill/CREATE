@@ -50,9 +50,18 @@ process minimap2_align
                 set -x
             fi
 
-            params="--eqx -N 10000"
+            params="--eqx -N 100"
             if [[ "!{parameters}" != "NULL" ]]; then
                 params="$(jq '.minimap2 | to_entries | .[] | "\\(.key)=\\(.value)"' !{parameters} | xargs | sed 's/=true//g')"
+            fi
+
+            if [[ !{params.max_overhang} -gt 0 ]]; then
+                clip_overhangs() {
+                    samtools view -u -p -e 'flag.unmap || (sclen + hclen) <= !{params.max_overhang}' - \
+                    | samtools view -u -e '!(flag.unmap && (flag.secondary || flag.supplementary))' -
+                }
+            else
+                clip_overhangs() { samtools view -u -; }
             fi
 
             minimap2 -a \
@@ -61,7 +70,7 @@ process minimap2_align
                 !{reference}/*long_index*.mmi \
                 !{read} \
                 2> !{sample}.minimap2.log \
-            | samtools view -u - \
+            | clip_overhangs \
             | samtools sort -n -@ !{task.cpus} - \
             > !{sample}.name_sorted.bam
         '''

@@ -31,7 +31,7 @@ profiles
                 queue = "short"
                 time = '45m'
             }
-            withName: "make_repeat_transcripts"
+            withName: "make_repeat_transcripts.*"
             {
                 queue = "short"
                 time = '1h'
@@ -42,12 +42,12 @@ profiles
                 time = '3h'
             }
 
-            withName: "make_complete_annotation"
+            withName: "make_complete_annotation.*"
             {
                 queue = "short"
                 time = '15m'
             }
-            withName: "make_complete_transcripts"
+            withName: "make_complete_transcripts.*"
             {
                 queue = "short"
                 time = '15m'
@@ -75,6 +75,18 @@ profiles
             {
                 queue = "medium"
                 time = '6h'
+            }
+            // Short-read decoy (--decoy_short): building the decoy genome takes
+            // minutes; the decoy-aware index is genome scale, like star_index_genome
+            withName: "make_masked_decoy"
+            {
+                queue = "short"
+                time = '1h'
+            }
+            withName: "salmon_index_decoy"
+            {
+                queue = "long"
+                time = '24h'
             }
 
             withName: "minimap2_index"

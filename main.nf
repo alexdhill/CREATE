@@ -1,14 +1,14 @@
 /*
  * REQUIRED NOTICE: Copyright (c) 2020-2023, Regents of the University of California
  * All rights reserved. https://polyformproject.org/licenses/noncommercial/1.0.0
- * 
+ *
  * This software was developed by the Daniel Kim lab at the University of California, Santa Cruz.
  * Authors: Roman E. Reggiardo, Vikas Peddu, Alex D. Hill
- * 
+ *
  * The licensor grants you a copyright license for the software to do everything you might do with
  * the software that would otherwise infringe the licensor’s copyright in it for any permitted
  * purpose.
- * 
+ *
  * As far as the law allows, the software comes as is, without any warranty or condition, and the
  * licensor will not be liable to you for any damages arising out of these terms or the use or
  * nature of the software, under any kind of legal claim.
@@ -53,6 +53,17 @@ options:
         --version               Gencode version [HG38 only] [default=39]
         --index                 Desired index [short,long,single_cell] [default=short]
         --isoquant              Novel isoform annotation [BETA]
+        --flank_short           Extend repeat loci by N nt in the short-read index [default=100]
+        --flank_scope_short     Loci flanked in the short-read index [all(default),nonexonic]
+        --flank_long            Extend repeat loci by N nt in the long-read index [default=0]
+        --flank_scope_long      Loci flanked in the long-read index [all(default),nonexonic]
+        --flank_single_cell     Extend repeat loci by N nt in the single-cell index [default=100]
+        --flank_scope_single_cell  Loci flanked in the single-cell index [nonexonic(default),all]
+        --intron_mask           Remove repeats from single-cell intron targets [stranded(default),unstranded,none]
+        --decoy_short           Genome decoy for the short-read index [segments(default),masked,genome,none]
+                                segments = genome cut at repeat elements >= 100 nt and gaps,
+                                           shorter elements N-masked
+                                masked = genome with every repeat element N-masked
 
     --quant
         --samples               Input samples directory [REQUIRED]
@@ -89,6 +100,7 @@ options:
             --chemistry         The single-cell chemistry used [dropseq,chromium,chromiumV3(default)]
         [--quant --library nanopore]
             --dcs               File with the DCS/RCS sequence used (for removal) [REQUIRED]
+            --max_overhang      Unmap alignments with more than N clipped nt, useful for RE only txomes; 0 disables [default=0]
 '''
     System.exit 0
 }
@@ -114,6 +126,54 @@ if (params.reference)
     params.index = ''
     params.txonly = false
     params.reonly = false
+    params.intron_mask = 'stranded'
+    // Per-platform repeat flanks (chr22 simulation benchmark, Nov 2026):
+    //   short        +-100 nt on every locus recovers fragments that overhang
+    //                element ends; host-mRNA reads lost to repeats stay ~0.03%.
+    //   single_cell  +-100 nt on non-exonic loci only; flanking exonic loci
+    //                (3' UTR Alus) moved ~1.5% of host-gene UMIs to repeats.
+    //                'Exonic' means overlapping a SAME-STRAND exon (Dec 2026):
+    //                loci antisense to every exon they touch are flanked.
+    //   long         no flank; full-length reads already reach their locus and
+    //                a flank adds spurious partial-alignment calls.
+    params.flank_short = 100
+    params.flank_scope_short = 'all'
+    params.flank_long = 0
+    params.flank_scope_long = 'all'
+    params.flank_single_cell = 100
+    params.flank_scope_single_cell = 'nonexonic'
+    // Short-read decoy (chr22 simulation benchmark, Dec 2026): a genome decoy with
+    //   the RepeatMasker element bodies taken out keeps intergenic and genomic-DNA
+    //   reads off short flanked repeat targets without capturing true repeat reads;
+    //   an unmasked genome decoy discarded 37% of free-standing repeat fragments.
+    //   'segments' matches 'masked' on chr22 without its ~1.7 Gb of random N fill.
+    params.decoy_short = 'segments'
+    if (!['stranded','unstranded','none'].contains(params.intron_mask))
+    {
+        log.error("--intron_mask: ${params.intron_mask}");
+        throw new IllegalArgumentException('Intron mask must be one of: stranded, unstranded, none')
+    }
+    if (!['masked','segments','genome','none'].contains(params.decoy_short))
+    {
+        log.error("--decoy_short: ${params.decoy_short}");
+        throw new IllegalArgumentException('Short-read decoy must be one of: masked, segments, genome, none')
+    }
+    if (params.containsKey('flank_length')) {
+        log.error("--flank_length: ${params.flank_length}");
+        throw new IllegalArgumentException('--flank_length was replaced by --flank_short, --flank_long and --flank_single_cell')
+    }
+    ['short', 'long', 'single_cell'].each { platform ->
+        def flank = params.get("flank_${platform}".toString())
+        def scope = params.get("flank_scope_${platform}".toString())
+        if (!(flank instanceof Number) || flank < 0 || flank != Math.floor(flank)) {
+            log.error("--flank_${platform}: ${flank}");
+            throw new IllegalArgumentException("Flank length must be a whole number >= 0")
+        }
+        if (!['all', 'nonexonic'].contains(scope)) {
+            log.error("--flank_scope_${platform}: ${scope}");
+            throw new IllegalArgumentException("Flank scope must be one of: all, nonexonic")
+        }
+    }
     if (params.genome=='HG38')
     {
         params.version = 39
@@ -186,11 +246,16 @@ else if (params.quant)
     {
         params.pattern = '*.fastq.gz'
         params.dcs = projectDir+'/assets/dcs.fa'
+        params.max_overhang = 0
         params.discovery = false
         if (params.dcs=='')
         {
             log.error("--dcs: ${params.dcs}");
             throw new IllegalArgumentException('DCS/RCS sequence file must be specified')
+        }
+        if (!(params.max_overhang instanceof Number) || params.max_overhang < 0) {
+            log.error("--max_overhang: ${params.max_overhang}");
+            throw new IllegalArgumentException('Maximum overhang must be at least 0')
         }
     }
     else if (params.library=='single_end')
