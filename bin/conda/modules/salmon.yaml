@@ -1,4 +1,4 @@
-name: CREATE-salmon
+name: CRATE-salmon
 channels:
   - bioconda
   - conda-forge

@@ -1,4 +1,4 @@
-name: CREATE-sra
+name: CRATE-sra
 channels:
   - bioconda
   - conda-forge

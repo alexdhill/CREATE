@@ -1,4 +1,4 @@
-name: CREATE-star
+name: CRATE-star
 channels:
   - bioconda
   - conda-forge

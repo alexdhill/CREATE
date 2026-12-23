@@ -1,4 +1,4 @@
-name: CREATE-chopper
+name: CRATE-chopper
 channels:
   - bioconda
   - conda-forge

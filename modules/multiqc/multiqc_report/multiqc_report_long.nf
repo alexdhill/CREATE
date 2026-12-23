@@ -59,7 +59,7 @@ process multiqc_report_long
             {
                 echo "# id: 'minimap2_align'"
                 echo "# section_name: 'Minimap2 Alignment'"
-                echo "# description: 'Reads mapped to the CREATE transcriptome by minimap2'"
+                echo "# description: 'Reads mapped to the CRATE transcriptome by minimap2'"
                 echo "# plot_type: 'table'"
                 echo "# pconfig:"
                 echo "#     id: 'minimap2_align_table'"

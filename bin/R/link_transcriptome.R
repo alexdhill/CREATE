@@ -30,7 +30,7 @@ link_transcriptome <- function(annotation, transcripts, index) {
         indexDir = index,
         fasta = transcripts,
         gtf = annotation,
-        source = "CREATE",
+        source = "CRATE",
         organism = "Homo sapiens",
         genome = ifelse(build == "T2Tv2", "CHM13", "GRCh38"),
         release = build,
@@ -40,7 +40,7 @@ link_transcriptome <- function(annotation, transcripts, index) {
 }
 
 build_txdb <- function(bfc, annotation) {
-    txdb <- txdbmaker::makeTxDbFromGFF(annotation, format="gtf", dataSource="CREATE", organism="Homo sapiens")
+    txdb <- txdbmaker::makeTxDbFromGFF(annotation, format="gtf", dataSource="CRATE", organism="Homo sapiens")
     saveDb(txdb, bfcnew(bfc, rname = annotation, ext = ".sqlite"))
 } 
 

@@ -1,4 +1,4 @@
-name: CREATE-minimap2
+name: CRATE-minimap2
 channels:
   - bioconda
   - conda-forge

@@ -1,4 +1,4 @@
-name: CREATE-oarfish
+name: CRATE-oarfish
 channels:
   - bioconda
   - conda-forge

@@ -1,4 +1,4 @@
-name: CREATE-trim-galore
+name: CRATE-trim-galore
 channels:
   - bioconda
   - conda-forge

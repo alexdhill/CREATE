@@ -247,7 +247,7 @@ compile_quants <- function(quants, reference, metadata, transcripts, seqs) {
             "The tximeta cache ", cache, " has duplicate entries (",
             paste(unique(cache_info$rname[duplicated(cache_info$rname)]), collapse = ", "),
             "), most likely left by compile jobs that ran at the same time on a new reference.\n",
-            "With no CREATE job running, repair it with:\n",
+            "With no CRATE job running, repair it with:\n",
             "  Rscript bin/R/prepare_tximeta_cache.R --cache ", cache
         )
     }
@@ -420,7 +420,7 @@ main <- function() {
         "-r",
         "--reference",
         action = "store",
-        help = "The CREATE reference"
+        help = "The CRATE reference"
     )
     parser$add_argument(
         "-m",
