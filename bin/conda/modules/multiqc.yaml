@@ -1,4 +1,4 @@
-name: CREATE-multiqc
+name: CRATE-multiqc
 channels:
   - bioconda
   - conda-forge

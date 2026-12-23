@@ -1,4 +1,4 @@
-name: CREATE-r
+name: CRATE-r
 channels:
   - bioconda
   - conda-forge

@@ -15,30 +15,30 @@
 -->
 
 
-# `CREATE`-seq
-## Comprehensive REptitive And Transposable Element Sequencing
+# `CRATE`
+## Comprehensive Repetitive And Transposable Element analysis
 ### Alex D. Hill
 
-CREATE is a pipeline for the quantification of repetitive elements alongside canonical genes. It is designed to be very high throughput, and can be run very quickly on a large number of samples. The core of CREATE's functions are based on Trim-Galore, Salmon, and Tximeta for fast read processing and storage.
+CRATE is a pipeline for the quantification of repetitive elements alongside canonical genes. It is designed to be very high throughput, and can be run very quickly on a large number of samples. The core of CRATE's functions are based on Trim-Galore, Salmon, and Tximeta for fast read processing and storage.
 
-There are three modes to CREATE:
+There are three modes to CRATE:
   - REFERENCE: This mode creates a rich 'complete' set of reference files that contain a formatted compilation of both GENCODE annotations and transcripts, as well as repetitive element annotations and transcripts pulled from the RepeatMasker track on the UCSC genome browser. Reference directories can also be downloaded for ease of use.
   - QUANT: This mode takes a set of raw reads and outputs a highly efficient H5+RDS file that efficiently store a SummarizedExperimet (or SingleCellExperiment) object that can be used for downstream analysis.
-  - DISCOVER: This mode will take an existing CREATE reference and use long read samples to create a enriched reference with novel isoforms, and then quantify short read samples with the novel reference.
+  - DISCOVER [BETA]: This mode will take an existing CRATE reference and use long read samples to create a enriched reference with novel isoforms, and then quantify short read samples with the novel reference.
 
 #### Installation:
-As a nextflow pipeline, CREATE can be run with only an installation of conda. Make an environment with Nextflow installed and force `CREATE` to utilize conda and the container format.  
-` $ conda create -n CREATE -c bioconda nextflow`  
-The pipeline can then be run by calling: ` $ nextflow run alexdhill/CREATE`  
+As a nextflow pipeline, CRATE can be run with only an installation of conda. Make an environment with Nextflow installed and force `CRATE` to utilize conda and the container format.  
+` $ conda create -n CRATE -c bioconda nextflow`  
+The pipeline can then be run by calling: ` $ nextflow run alexdhill/CRATE`  
 *NOTE*: a docker installation is highly recommended (any used by default) to guarantee compatibility with most systems. 
 
 #### usage:
 <!--    discover          Discover novel isoforms [BETA] -->
 ```
- $ nextflow run alexdhill/CREATE --help
-Usage: nextflow run alexdhill/CREATE [--quant/--reference/--discover] [options]
-    reference         Build a reference for CREATE
-    quant             Quantify RNA-seq reads with CREATE
+ $ nextflow run alexdhill/CRATE --help
+Usage: nextflow run alexdhill/CRATE [--quant/--reference] [options]
+    reference         Build a reference for CRATE
+    quant             Quantify RNA-seq reads with CRATE
     discover          Discover novel isoforms [BETA]
 
 options:
@@ -62,7 +62,7 @@ options:
 
     --quant
         --samples               Input samples directory [REQUIRED]
-        --ref                   CREATE reference directory [REQUIRED]
+        --ref                   CRATE reference directory [REQUIRED]
         --library               Library type [paired_end,nanopore,single_cell] [REQUIRED]
                                 NOTE: the reference provided must contain a compatible index
         --metadata              A *named*, two-column CSV file of samples,..conditions.. [REQUIRED]
@@ -73,14 +73,14 @@ options:
         --parameters            A JSON file of arguments for individual tools [BETA]
 
     --discover
-        --ref                   CREATE reference directory [REQUIRED]
+        --ref                   CRATE reference directory [REQUIRED]
         --dcs                   The DNA/RNA control sequence fasta file [REQUIRED]
         --prefixes              A list of file prefixes for the paired long-short reads [REQUIRED]
         --long_reads            The directory of the long-read sequences [REQUIRED]
         --paired_reads          The directory of the paired-end sequences [REQUIRED]
         --lr_pattern            The pattern for the long-read files [default='*.fastq.gz']
         --pr_pattern            The pattern for the paired-end files [default='*_R{1,2}_*.fastq.gz']
-        --dump                  Location to save the 'novel' CREATE reference [default=false]
+        --dump                  Location to save the 'novel' CRATE reference [default=false]
 
     Subworkflow-specific options:
         [--exec local]
@@ -97,12 +97,12 @@ options:
             --dcs               File with the DCS/RCS sequence used (for removal) [REQUIRED]
 ```
 
-Global arguments are used in all modes to control how nextflow runs `CREATE`. For each individual mode, there are certain arguments that are reuquired for input data. Nested arguments shown above show what arguments are allowed (or required) depending on the running mode.
+Global arguments are used in all modes to control how nextflow runs `CRATE`. For each individual mode, there are certain arguments that are reuquired for input data. Nested arguments shown above show what arguments are allowed (or required) depending on the running mode.
 
 #### examples: REFERENCE
-To build a new `CREATE` reference directory for illumina quantification, you can run:
+To build a new `CRATE` reference directory for illumina quantification, you can run:
 ```
-nextflow run alexdhill/CREATE --reference \
+nextflow run alexdhill/CRATE --reference \
   --genome HG38 \
   --version 39 \
   --index short \
@@ -111,16 +111,16 @@ nextflow run alexdhill/CREATE --reference \
 
 #### examples: QUANT
 ```
-nextflow run alexdhill/CREATE --quant \
+nextflow run alexdhill/CRATE --quant \
   --samples <path/to/samples> \
   --ref <path/to/reference> \
   --library paired_end \
-  --outdir create_results
+  --outdir crate_results
 ```
 
 #### examples: DISCOVER
 ```
-nextflow run alexdhill/CREATE --discover \
+nextflow run alexdhill/CRATE --discover \
   --long_reads <path/to/nanopore> \
   --paired_reads <path/to/illumina> \
   --prefixes <prefixes.txt> \
@@ -135,8 +135,8 @@ nextflow run alexdhill/CREATE --discover \
  - `--clean`: removes the work directory upon completion of workflow [BETA]
  - `--container`: type of environment manager to use [select from docker or conda]
  - `--dcs`: path to a fasta file with the DCS or RCS sequence used [ONLY used with `--quant` **and** `--library nanopore`]
- - `--discover`: specifies to run the DISCOVER pipeline to generate a novel isoform enriched CREATE directory and quantify reads using matched nanopore and paired-end sequencing data
- - `--dump`: path to save the novel CREATE reference generated from the discover pipeline [ONLY used with `--discover`]
+ - `--discover`: specifies to run the DISCOVER pipeline to generate a novel isoform enriched CRATE directory and quantify reads using matched nanopore and paired-end sequencing data
+ - `--dump`: path to save the novel CRATE reference generated from the discover pipeline [ONLY used with `--discover`]
  - `--exec`: specifies the method of job execution [select from local or slurm]
  - `--force`: overwrite existing output if possible
  - `--genome`: specifies which reference genome to use [select from HG38 or T2T] [ONLY used with `--reference`]
@@ -176,9 +176,9 @@ nextflow run alexdhill/CREATE --discover \
  - `--paired_reads`: the directory to search for the paired-end samples [ONLY used with `--discover`]
  - `--pe_pattern`: the glob pattern to use to select the desired reads from the paired-end reads directory [ONLY used with `--discover`]
  - `--prefixes`: path to a newline-delimited file of all the matched nanopore and paired-end sample prefixes [ONLY used with `--discover`]
- - `--quant`: run the QUANT pipeline to quantify RNA-seq samples with a CREATE reference
- - `--reference`: run the REFERENCE pipeline to build a CREATE reference directory
- - `--ref`: path to the CREATE reference directory to use [ONLY used with `--quant` or `--discover`]
+ - `--quant`: run the QUANT pipeline to quantify RNA-seq samples with a CRATE reference
+ - `--reference`: run the REFERENCE pipeline to build a CRATE reference directory
+ - `--ref`: path to the CRATE reference directory to use [ONLY used with `--quant` or `--discover`]
  - `--samples`: path to the directory to search for the RNA-seq samples [ONLY used with `--quant`]
  - `--scratch`: path to the scratch directory to store working data in [ONLY used with `--exec slurm`]
  - `--threads`: the maximum number of threads to allocate between **all** running jobs [BETA]

@@ -6,3 +6,6 @@ work/
 *.tmp
 
 .env*
+playground
+**/logs/**
+test*

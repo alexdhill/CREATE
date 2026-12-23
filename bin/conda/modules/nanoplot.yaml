@@ -1,4 +1,4 @@
-name: CREATE-nanoplot
+name: CRATE-nanoplot
 channels:
   - bioconda
   - conda-forge

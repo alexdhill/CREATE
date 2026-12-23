@@ -1,4 +1,4 @@
-name: CREATE-alevin
+name: CRATE-alevin
 channels:
   - bioconda
   - conda-forge

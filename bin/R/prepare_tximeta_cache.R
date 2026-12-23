@@ -12,7 +12,7 @@
 ## licensor will not be liable to you for any damages arising out of these terms or the use or
 ## nature of the software, under any kind of legal claim.
 
-## Prepare the tximeta cache of a CREATE reference (<ref>/.bfccache) so that
+## Prepare the tximeta cache of a CRATE reference (<ref>/.bfccache) so that
 ## quantification only ever READS it.
 ##
 ## At quant time tximeta looks up "txpRngs-<gtf>" in the cache and, if it is
@@ -72,11 +72,11 @@ prepare_tximeta_cache <- function(cache) {
     txdb <- loadDb(txdbs$rpath[1])
 
     # tximeta's own builder, so the cached object is exactly what tximeta()
-    # would make (CREATE linked txomes have source = "CREATE")
+    # would make (CRATE linked txomes have source = "CRATE")
     message("Building transcript ranges...")
     invisible(tximeta:::getRanges(
         txdb = txdb,
-        txomeInfo = list(gtf = gtf, source = "CREATE"),
+        txomeInfo = list(gtf = gtf, source = "CRATE"),
         type = "txp"
     ))
     # compile_quantifications.R get_ranges(): a plain file, not a cache entry
@@ -97,7 +97,7 @@ main <- function() {
         "-c", "--cache",
         action = "store",
         required = TRUE,
-        help = "The .bfccache directory of a CREATE reference"
+        help = "The .bfccache directory of a CRATE reference"
     )
     args <- parser$parse_args()
     prepare_tximeta_cache(args$cache)

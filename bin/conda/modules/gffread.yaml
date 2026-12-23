@@ -1,4 +1,4 @@
-name: CREATE-gffread
+name: CRATE-gffread
 channels:
   - bioconda
   - conda-forge

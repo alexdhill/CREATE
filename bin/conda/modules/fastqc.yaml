@@ -1,4 +1,4 @@
-name: CREATE-fastqc
+name: CRATE-fastqc
 channels:
   - bioconda
   - conda-forge

@@ -1,4 +1,4 @@
-name: CREATE-mudskipper
+name: CRATE-mudskipper
 channels:
   - bioconda
   - conda-forge

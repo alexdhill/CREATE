@@ -31,9 +31,9 @@ import groovy.util.logging.Slf4j
 params.help = false
 if (params.help)
 {
-    println '''Usage: nextflow run alexdhill/CREATE [--quant/--reference/--discover] [options]
-    reference         Build a reference for CREATE
-    quant             Quantify RNA-seq reads with CREATE
+    println '''Usage: nextflow run alexdhill/CRATE [--quant/--reference/--discover] [options]
+    reference         Build a reference for CRATE
+    quant             Quantify RNA-seq reads with CRATE
     discover          Discover novel isoforms [BETA]
 
 options:
@@ -67,7 +67,7 @@ options:
 
     --quant
         --samples               Input samples directory [REQUIRED]
-        --ref                   CREATE reference directory [REQUIRED]
+        --ref                   CRATE reference directory [REQUIRED]
         --library               Library type [paired_end,nanopore,single_cell] [REQUIRED]
                                 NOTE: the reference provided must contain a compatible index
         --metadata              A *named*, two-column CSV file of samples,..conditions.. [REQUIRED]
@@ -78,14 +78,14 @@ options:
         --parameters            A JSON file of arguments for individual tools [BETA]
 
     --discover
-        --ref                   CREATE reference directory [REQUIRED]
+        --ref                   CRATE reference directory [REQUIRED]
         --dcs                   The DNA/RNA control sequence fasta file [REQUIRED]
         --prefixes              A list of file prefixes for the paired long-short reads [REQUIRED]
         --long_reads            The directory of the long-read sequences [REQUIRED]
         --paired_reads          The directory of the paired-end sequences [REQUIRED]
         --lr_pattern            The pattern for the long-read files [default='*.fastq.gz']
         --pr_pattern            The pattern for the paired-end files [default='*_R{1,2}_*.fastq.gz']
-        --dump                  Location to save the 'novel' CREATE reference [default=false]
+        --dump                  Location to save the 'novel' CRATE reference [default=false]
 
     Subworkflow-specific options:
         [--exec local]
@@ -119,7 +119,7 @@ if (params.reference)
 {
     if (params.quant) {
         log.error("Both --quant and --reference are specified, did you mean to use --ref?")
-        throw new IllegalArgumentException('CREATE-seq mode must be specified either "--quant" XOR "--reference"')
+        throw new IllegalArgumentException('CRATE mode must be specified either "--quant" XOR "--reference"')
     }
     params.genome = ''
     params.isoquant = false
@@ -280,7 +280,7 @@ else if (params.quant)
     if (params.ref && (params.ref=='' || !Files.isDirectory(Paths.get(params.ref))))
     {
         log.error("--ref: ${params.ref}");
-        throw new IllegalArgumentException('CREATE reference directory must be specified')
+        throw new IllegalArgumentException('CRATE reference directory must be specified')
     }
 }
 else if (params.discover)
@@ -290,7 +290,7 @@ else if (params.discover)
     if (params.ref=='')
     {
         log.error("--ref: ${params.ref}");
-        throw new IllegalArgumentException('CREATE reference directory must be specified')
+        throw new IllegalArgumentException('CRATE reference directory must be specified')
     }
     params.dcs = projectDir+'/assets/dcs.fa'
     if (params.dcs=='')
@@ -317,13 +317,13 @@ else if (params.discover)
 }
 else
 {
-    throw new IllegalArgumentException('CREATE-seq mode must be specified either "--quant" or "--reference"')
+    throw new IllegalArgumentException('CRATE mode must be specified either "--quant" or "--reference"')
 }
 if (params.reference && params.quant)
 {
     log.error("--quant: ${params.quant}");
     log.error("--reference: ${params.reference}");
-    throw new IllegalArgumentException('CREATE-seq mode must be specified either "--quant" XOR "--reference"')
+    throw new IllegalArgumentException('CRATE mode must be specified either "--quant" XOR "--reference"')
 }
 if (!['OFF','INFO','DEBUG'].contains(params.log))
 {
@@ -423,13 +423,13 @@ params.each{k, v -> ['',false,-1,0].contains(v)?:print_val(k,v)}
 log.info(" ")
 
 /*
- * Make CREATE workflow selector
+ * Make CRATE workflow selector
  */
 include { REFERENCE } from './workflow/reference/reference.nf'
 include { QUANT } from './workflow/quant/quant.nf'
 include { DISCOVER } from './workflow/discover/discover.nf'
 
-workflow CREATE
+workflow CRATE
 {
     if (params.get('quant')!=null && params.get('quant')==true) QUANT()
     else if (params.get('reference')!=null && params.get('reference')==true) REFERENCE()
@@ -438,6 +438,6 @@ workflow CREATE
 
 
 /*
- * Run CREATE
+ * Run CRATE
  */
-workflow { CREATE() }
+workflow { CRATE() }

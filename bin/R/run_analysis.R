@@ -14,7 +14,7 @@ main = function()
     })
 
     parser = ArgumentParser()
-    parser$add_argument("--quants", help = "The `CREATE quant` counts dir", type = "character")
+    parser$add_argument("--quants", help = "The `CRATE quant` counts dir", type = "character")
     parser$add_argument("--helpers", help = "The Kim Lab R helpers file", type = "character")
     parser$add_argument("--output", help = "The output directory", type = "character")
     args = parser$parse_args()

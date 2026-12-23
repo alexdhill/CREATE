@@ -1,4 +1,4 @@
-name: CREATE-flair
+name: CRATE-flair
 channels:
   - bioconda
   - conda-forge

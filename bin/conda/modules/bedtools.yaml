@@ -1,4 +1,4 @@
-name: CREATE-bedtools
+name: CRATE-bedtools
 channels:
   - bioconda
   - conda-forge
